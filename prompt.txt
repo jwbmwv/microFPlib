@@ -1,0 +1,97 @@
+You are generating a complete, production‑ready, embedded‑friendly C++ fixed‑point math library.
+
+Mimic the file structure, documentation style, template architecture, constexpr usage, noexcept rules, and embedded constraints used in my existing /c/matrixlib project.
+
+============================================================
+PROJECT REQUIREMENTS
+============================================================
+
+1. LANGUAGE + COMPILER TARGETS
+- Primary target: C++11
+- Optional enhancements for C++14/17/20/23/26 using #ifdef checks
+- Must compile cleanly on Cortex‑M0/M3/M4/M7/M33
+- No exceptions
+- No RTTI
+- No dynamic allocation
+- POD‑friendly types
+- Deterministic layout
+
+2. FIXED‑POINT TEMPLATE DESIGN
+Create a templated fixed‑point type:
+
+    template<typename StorageType, int FractionalDigits>
+    class fixed;
+
+Where:
+- StorageType is an integral type (int8_t, uint8_t, int16_t, int32_t, int64_t, etc.)
+- FractionalDigits is the number of decimal fractional digits (base‑10 scaling)
+- Internally store the scaled integer value
+- Provide constexpr constructors where possible
+- Provide conversion to/from float and double
+- Provide saturating arithmetic for add/sub/mul/div
+- Provide comparison operators
+- Provide unary operators
+- Provide literal helpers if appropriate
+
+3. SIMD / NEON / CMSIS OPTIMIZATION HOOKS
+- Provide optional NEON/MVE intrinsics for Cortex‑M where available
+- Provide CMSIS‑DSP integration hooks (e.g., converting arrays of fixed to q15/q31)
+- Use #ifdef guards so the library compiles on all Cortex‑M variants
+- Provide fallback scalar implementations
+
+4. FILE STRUCTURE (MIMIC /c/matrixlib)
+Generate a directory structure:
+
+/microfplib/
+    fixed.hpp
+    fixed_saturate.hpp
+    fixed_ops.hpp
+    fixed_neon.hpp
+    fixed_cmsis.hpp
+    fixed_traits.hpp
+
+/doc/
+    design.md
+    usage.md
+    performance.md
+
+/design/
+    architecture.md
+    type_traits.md
+    saturating_math.md
+    simd_strategy.md
+
+Each file must contain:
+- C++‑style Doxygen headers (///)
+- SPDX file copyright and Apache-2.0 license headers as specified in AGENTS.md
+- @file and @brief
+- Detailed documentation of templates, parameters, and behavior
+
+5. IMPLEMENTATION DETAILS
+- constexpr where allowed by C++11
+- noexcept everywhere possible
+- Avoid STL entirely
+- Provide static_asserts for invalid template parameters
+- Provide helper functions:
+    - raw_value()
+    - from_raw()
+    - to_float()
+    - to_double()
+- Provide compile‑time scale factor: static constexpr StorageType scale = pow10(FractionalDigits)
+- Provide saturating arithmetic using well‑defined overflow behavior
+- Provide rounding modes (floor, ceil, nearest) if appropriate
+
+6. TESTABILITY + EXAMPLES
+- Provide example usage in comments
+- Provide example conversions:
+      fixed<int32_t, 3> a = 1.234f;
+      float f = a.to_float();
+
+7. OUTPUT FORMAT
+Generate the entire library in one message.
+Include all headers, all documentation files, and all design documents.
+Use clear section separators between files.
+
+============================================================
+BEGIN OUTPUT NOW
+============================================================

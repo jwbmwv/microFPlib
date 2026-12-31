@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 James Baldwin
+# SPDX-License-Identifier: Apache-2.0
+
+manifest:
+  projects:
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: v4.5.1
+      import:
+        name-allowlist: [cmsis, cmsis_6]
+  self:
+    path: microFPlib

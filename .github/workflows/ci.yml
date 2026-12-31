@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 James Baldwin
+# SPDX-License-Identifier: Apache-2.0
+
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-24.04, compiler: g++, flags: "-Wall -Wextra -Wpedantic -Werror"}
+          - {os: ubuntu-24.04, compiler: clang++, flags: "-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all"}
+          - {os: windows-latest, compiler: cl, flags: "/W4 /WX /permissive- /EHsc"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DMICROFPLIB_BUILD_TESTS=ON "-DCMAKE_CXX_COMPILER=${{ matrix.compiler }}" "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
+      - run: cmake --build build --config Debug --parallel 2
+      - run: ctest --test-dir build -C Debug --output-on-failure
+      - run: cmake --install build --prefix install --config Debug
+      - run: cmake -S tests/consumer -B consumer-build "-DCMAKE_PREFIX_PATH=${{ github.workspace }}/install"
+      - run: cmake --build consumer-build --config Debug
+      - if: runner.os == 'Linux'
+        run: ./consumer-build/consumer
+      - if: runner.os == 'Windows'
+        run: ./consumer-build/Debug/consumer.exe
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y doxygen graphviz gcovr clang-format-18 clang-tidy-18 gcc-arm-none-eabi libstdc++-arm-none-eabi-dev
+      - run: find include tests benchmarks -name '*.hpp' -o -name '*.cpp' | xargs clang-format-18 --dry-run -Werror
+      - run: |
+          version=$(cat VERSION)
+          clang-tidy-18 tests/*.cpp -- -std=c++20 -Iinclude "-DMICROFPLIB_TEST_VERSION=\"$version\""
+      - run: |
+          for header in $(find include -name '*.hpp'); do
+            g++ -std=c++20 -Iinclude -x c++ -fsyntax-only -include "$header" /dev/null
+          done
+      - run: bash benchmarks/resources.sh
+      - name: Generate API documentation
+        run: |
+          dot -V
+          doxygen Doxyfile
+      - name: Measure host test coverage
+        run: |
+          cmake -S . -B build/coverage -DMICROFPLIB_BUILD_TESTS=ON -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
+          cmake --build build/coverage --parallel 2
+          ctest --test-dir build/coverage --output-on-failure
+          gcovr build/coverage --filter include/microfplib --html-details build/coverage/index.html --xml build/coverage/report.xml --print-summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: microfplib-reports
+          path: |
+            build/api/html/
+            build/coverage/*.html
+            build/coverage/*.css
+            build/coverage/report.xml
+            build/resources/*.su
+            build/resources/*.helpers
+            build/resources/*.size
+  zephyr:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: microFPlib
+      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: microFPlib
+          toolchains: arm-zephyr-eabi
+      - run: west build -b qemu_cortex_m3 microFPlib/benchmarks/zephyr

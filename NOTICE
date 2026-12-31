@@ -1,0 +1,8 @@
+microFPlib
+Copyright 2026 James Baldwin
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+AI coding tools assisted with development.
+
+CMSIS-DSP, Arm toolchain headers and Zephyr are optional external
+dependencies and retain their own licenses.

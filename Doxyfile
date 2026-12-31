@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 James Baldwin
+# SPDX-License-Identifier: Apache-2.0
+
+PROJECT_NAME = microFPlib
+OUTPUT_DIRECTORY = build/api
+INPUT = include/microfplib README.md AI_DISCLOSURE.md doc benchmarks/zephyr/README.md
+RECURSIVE = YES
+FILE_PATTERNS = *.hpp *.md
+USE_MDFILE_AS_MAINPAGE = $(PWD)/README.md
+EXTRACT_ALL = YES
+EXCLUDE_SYMBOLS = microfplib::detail::* std::*
+GENERATE_LATEX = NO
+QUIET = YES
+HAVE_DOT = YES
+WARN_AS_ERROR = FAIL_ON_WARNINGS
+WARN_IF_UNDOCUMENTED = NO
+ENABLE_PREPROCESSING = YES
+PREDEFINED = ARM_MATH_CM4 __ARM_NEON
